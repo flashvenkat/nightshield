@@ -14,6 +14,6 @@ Never commit credentials. SonarQube Cloud EU hosted MCP is the planned read-only
 
 ## Current limitations
 
-The Tirion adapter is a local compatibility fixture, not a secure or production-ready worker. It has not run Tirion or a model. Sentinel, Engineer, SonarQube integration, durable recovery, PR handling and independent validation are not implemented. Do not use this code for remediation.
+The Tirion adapter is a local compatibility fixture, not a secure or production-ready worker. It has not run Tirion or a model. `src/sentinel.ts` provides model-free, read-only SonarCloud MCP issue discovery with validated results; a nonempty sandbox response has been observed, but its integration as a native Omega agent has not been verified. Engineer, durable recovery, PR handling and independent repair validation are not implemented. Do not use this code for remediation.
 
 Licensed under Apache-2.0.
