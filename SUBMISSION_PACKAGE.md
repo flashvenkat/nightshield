@@ -2,7 +2,10 @@
 
 ## Project Name & Tagline
 **NightShield** — *You sleep. We secure.*  
-**Team:** NightChill (WeMakeDevs Night Shift Hackathon)
+**Team:** NightChill (WeMakeDevs Night Shift Hackathon)  
+**Public GitHub Repository:** https://github.com/flashvenkat/nightshield  
+**SonarCloud Project:** https://sonarcloud.io/project/overview?id=flashvenkat_nightshield  
+**GitHub Actions CI (`test` passing on `main`):** https://github.com/flashvenkat/nightshield/actions/runs/50401455266
 
 ---
 
@@ -45,6 +48,7 @@ NightShield is a fail-closed, evidence-backed overnight code-security and qualit
 - [x] Sanitized public evidence package (`PUBLIC_SIX_HOUR_EVIDENCE.md`, `SIX_HOUR_TIMELINE.jsonl`)
 - [x] `.env.example`, `README.md`, `sonar-project.properties`, `DEMO_SCRIPT.md`
 - [x] Offline regression suite passing (`793` passed, `14` opt-in skipped, `0` failures)
-- [ ] Create public GitHub repository & push (awaiting owner approval)
+- [x] Create public GitHub repository & push (`https://github.com/flashvenkat/nightshield`)
+- [ ] Add `SONAR_TOKEN` secret & import `flashvenkat/nightshield` in SonarCloud to pass `sonar` job
 - [ ] Record < 3-minute demo video using `DEMO_SCRIPT.md`
 - [ ] Submit hackathon form & feedback before December 23, 2026, 11:59 PM IST

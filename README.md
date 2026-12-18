@@ -1,5 +1,8 @@
 # NightShield
 
+[![NightShield CI](https://github.com/flashvenkat/nightshield/actions/workflows/ci.yml/badge.svg)](https://github.com/flashvenkat/nightshield/actions/workflows/ci.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=flashvenkat_nightshield&metric=alert_status)](https://sonarcloud.io/project/overview?id=flashvenkat_nightshield)
+
 > **You sleep. We secure.** — Team NightChill (WeMakeDevs Night Shift Hackathon)
 
 NightShield is a fail-closed, evidence-backed overnight code-security and quality remediation system built with **Omega** (`@future-agi/omega-core`), **Tirion**, **Local Ollama**, **ChatGPT `openai_codex` OAuth**, and **SonarQube Cloud**.
