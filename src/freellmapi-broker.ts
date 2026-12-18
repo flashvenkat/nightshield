@@ -1,7 +1,12 @@
-import { chmodSync, lstatSync, rmSync } from 'node:fs';
+import { chmodSync, rmSync } from 'node:fs';
 import { createServer, type ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
-import { dirname, isAbsolute, resolve } from 'node:path';
+import {
+  parsePositiveJsonContentLength,
+  prepareBrokerRequestSocket,
+  sendBrokerJsonError,
+  validatePrivateSocketPath,
+} from './broker-http-utils.js';
 import type { FreeLLMAPIAdapter } from './freellmapi-adapter.js';
 
 const MAX_REQUEST_BYTES = 256 * 1024;
@@ -13,18 +18,6 @@ const ALLOWED_PATHS = new Set(['/v1/chat/completions', '/v1/responses']);
 export interface FreeLLMAPIBroker {
   readonly socketPath: string;
   close(): Promise<void>;
-}
-
-function validatePrivateSocketPath(socketPath: string): void {
-  if (process.platform !== 'linux' || !isAbsolute(socketPath) || resolve(socketPath) !== socketPath || socketPath.includes('\0')) {
-    throw new Error('Absolute Linux socket path required');
-  }
-  const dir = dirname(socketPath);
-  const stat = lstatSync(dir);
-  if (!stat.isDirectory() || stat.isSymbolicLink() || (stat.mode & 0o7777) !== 0o700 ||
-      typeof process.getuid !== 'function' || stat.uid !== process.getuid()) {
-    throw new Error('Private 0700 socket directory owned by current user required');
-  }
 }
 
 /**
@@ -49,31 +42,15 @@ export async function startFreeLLMAPIBroker(
   let closing = false;
 
   const fail = (res: ServerResponse, status: number, message: string) => {
-    if (!res.headersSent && !res.destroyed) {
-      res.writeHead(status, { 'content-type': 'application/json', connection: 'close' });
-      res.end(JSON.stringify({ error: message }));
-    } else if (!res.destroyed) {
-      res.destroy();
-    }
+    sendBrokerJsonError(res, status, { error: message });
   };
 
   const server = createServer({ maxHeaderSize: 8192 }, (req, res) => {
-    const socket = req.socket as Socket & { headerTimer?: NodeJS.Timeout; handled?: boolean };
-    if (socket.handled) {
-      socket.destroy();
-      return;
-    }
-    socket.handled = true;
-    if (socket.headerTimer) clearTimeout(socket.headerTimer);
+    const socket = prepareBrokerRequestSocket(req);
+    if (!socket) return;
 
-    const contentLengthHeader = req.headers['content-length'];
-    const length = typeof contentLengthHeader === 'string' && /^(0|[1-9][0-9]*)$/.test(contentLengthHeader)
-      ? Number(contentLengthHeader)
-      : Number.NaN;
-
-    if (closing || req.method !== 'POST' || !req.url || !ALLOWED_PATHS.has(req.url) ||
-        req.headers['content-type']?.toLowerCase().split(';')[0]?.trim() !== 'application/json' ||
-        !Number.isSafeInteger(length) || length <= 0) {
+    const length = parsePositiveJsonContentLength(req);
+    if (closing || req.method !== 'POST' || !req.url || !ALLOWED_PATHS.has(req.url) || !Number.isSafeInteger(length)) {
       fail(res, 400, 'Bad request');
       return;
     }
