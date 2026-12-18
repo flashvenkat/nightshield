@@ -5,7 +5,9 @@
 **Team:** NightChill (WeMakeDevs Night Shift Hackathon)  
 **Public GitHub Repository:** https://github.com/flashvenkat/nightshield  
 **SonarCloud Project:** https://sonarcloud.io/project/overview?id=flashvenkat_nightshield  
-**SonarCloud `main` Quality Gate:** **Passing (`OK`)** — Analysis `3eff441e-22b0-4904-ae46-2a9e00f7ce9e` (`e31f3ad3c3f35161801339ecc54825fa58122e68`)  
+- **SonarCloud `main` Quality Gate:** **Passing (`OK`)** — Analysis `3eff441e-22b0-4904-ae46-2a9e00f7ce9e` (`e31f3ad3c3f35161801339ecc54825fa58122e68`)  
+- **Remaining Vulnerability Review (`4` x `Web:S7039`):** All 4 remaining `VULNERABILITY` items are `style-src 'unsafe-inline'` in the 4 static, script-free HTML evidence dashboards (`HISTORICAL_CANDIDATE_DASHBOARD.html`, `SANDBOX_AUDIT_DASHBOARD.html`, `SCHEDULE_AUDIT_DASHBOARD.html`, `SIX_HOUR_DASHBOARD.html`). Each enforces `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'` with zero `<script>` tags, zero `script-src`, and zero external network requests; preserved unchanged as original evidence.
+- **Credential & OAuth Audit:** `git ls-files` contains zero `.env`, `.omega`, `.tirion`, `.pem`, `.key`, or `.sqlite` files (only `.env.example`), zero hardcoded tokens in `src/`/`test/`/`*.md`, and `ChatGPTOAuthBroker` keeps user-authenticated `openai_codex` OAuth credentials strictly on the host (`0600` + `uid` + expiry check, `0700` UDS, model allowlist, immediate halt on 429/401/403).
 **GitHub Actions CI (`test` passing on `main`):** https://github.com/flashvenkat/nightshield/actions/runs/50403024860
 
 ---
