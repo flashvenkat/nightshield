@@ -46,9 +46,9 @@ head -n 25 PUBLIC_SIX_HOUR_EVIDENCE.md
   "Overnight automation must survive crashes without repeating work. Here we `SIGKILL` NightShield mid-workflow after Sentinel completes—when a fresh process resumes, Omega checkpoints continue straight to Engineer without repeating discovery. In our genuine six-hour unattended run, NightShield completed all 24 cycles (`6h 0m 0s`), remediated `src/status.ts` in Cycle 1, monitored Cycles 2 through 24 without repeating completed work, and used only 4 of its 40-request OAuth budget."
 
 ### 1:50 – 2:20 | SonarCloud Quality Gate & Vitest Coverage
-- **Screen:** Switch to **Tab 2** (SonarCloud `flashvenkat_nightshield` overview) and optionally show Terminal `npm run test:coverage` summary (`86.59%`).
+- **Screen:** Switch to **Tab 2** (SonarCloud `flashvenkat_nightshield` overview) and optionally show Terminal `npm run test:coverage` summary (`86.93%`).
 - **Narration:**
-  "On SonarCloud, NightShield's `main` branch passes its CI-based Quality Gate with 0 vulnerabilities, 0 code smells, 86.3% overall LCOV coverage (91.9% on new code), and 797 passing tests."
+  "On SonarCloud, NightShield's `main` branch passes its CI-based Quality Gate with Triple-A ratings (`A` Reliability, `A` Security, `A` Maintainability)—0 bugs, 0 vulnerabilities, 0 code smells, 2.2% duplication, 86.4% LCOV coverage (91.5% on new code), and 801 passing tests."
 
 ### 2:20 – 2:45 | Morning Dashboard & Human Approval Close
 - **Screen:** Switch to **Tab 3** (`SIX_HOUR_DASHBOARD.html`), scroll through the `LIVE` provenance badge, runtime duration, and `Pending human approvals: src/status.ts`, then end on **Tab 1** (GitHub repo).
