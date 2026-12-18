@@ -2,12 +2,13 @@ import { execFile, spawn, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { appendExecutionEvent, readExecutionLog } from '../src/execution-report.js';
 
 it('enforces one OS-locked controller and handles termination while waiting', async () => {
+  await mkdir(resolve('.omega'), { recursive: true, mode: 0o700 });
   const dir = await mkdtemp(resolve('.omega/sandbox-short-'));
   const path = join(dir, 'events.jsonl');
   const now = Date.now();
@@ -53,6 +54,7 @@ it('enforces one OS-locked controller and handles termination while waiting', as
 }, 30_000);
 
 it('accepts only the matching six-hour profile and does not run an expired window', async () => {
+  await mkdir(resolve('.omega'), { recursive: true, mode: 0o700 });
   const dir = await mkdtemp(resolve('.omega/sandbox-long-'));
   let passed = false;
   try {

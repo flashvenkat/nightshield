@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { readExecutionLog } from '../src/execution-report.js';
@@ -18,6 +18,7 @@ async function childWithArgument(pid: number, marker: string): Promise<number> {
 }
 
 it.each(['cancel', 'controller-crash'] as const)('keeps the audit lock and reconciles a stopped child on %s', async mode => {
+  await mkdir(resolve('.omega'), { recursive: true, mode: 0o700 });
   const dir = await mkdtemp(resolve('.omega/sandbox-short-'));
   await writeFile(join(dir, 'events.jsonl'), '', { flag: 'wx', mode: 0o600 });
   const args = [resolve('node_modules/vite-node/vite-node.mjs'), resolve('src/sandbox-audit-short-cli.ts'), '--resume', dir];
