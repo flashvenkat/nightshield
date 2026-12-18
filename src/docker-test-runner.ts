@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { closeSync, constants, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, rmdirSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, fsyncSync, lstatSync, mkdirSync, openSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { verifyOfflineDependencies, type OfflineDependencyArtifact } from './offline-dependencies.js';
 import { snapshotArchive } from './snapshot-archive.js';
@@ -147,6 +147,14 @@ function syncDirectory(path: string): void {
   try { fsyncSync(fd); } finally { closeSync(fd); }
 }
 
+function cleanupFence(fence: string, root: string): void {
+  try { unlinkSync(join(fence, 'container')); } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  rmdirSync(fence);
+  syncDirectory(root);
+}
+
 /**
  * The fence directory is a trusted private coordination root, shared by every
  * runner for this Docker daemon. A retained fence requires manual reconciliation.
@@ -202,6 +210,9 @@ export class DockerTestRunner implements IsolatedTestRunner {
     let removed = false;
     const deadline = Date.now() + request.timeoutMs;
     const remaining = () => Math.max(1, Math.min(10_000, deadline - Date.now()));
+    let innerError: unknown;
+    let hasInnerError = false;
+    let runOutcome: Awaited<ReturnType<IsolatedTestRunner['run']>> | undefined;
     try {
       const marker = openSync(join(fence, 'container'), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
       try { writeFileSync(marker, name + '\n'); fsyncSync(marker); } finally { closeSync(marker); }
@@ -209,40 +220,50 @@ export class DockerTestRunner implements IsolatedTestRunner {
       syncDirectory(root);
       const inspect = await this.#transport.invoke(['image', 'inspect', '--format', '{{json .Config.Volumes}}', this.#image], { timeoutMs: remaining(), capture: true });
       if (inspect.exitCode !== 0 || inspect.timedOut || !['null', '{}'].includes(inspect.stdout.trim())) throw new Error('Local image must have no declared volumes');
-      if (Date.now() >= deadline) return { exitCode: null, timedOut: true };
-      const args = ['create', '--pull=never', '--name', name, '--interactive', '--network=none', '--user=65534:65534',
-        '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges', '--pids-limit=256', '--memory=1g',
-        '--memory-swap=1g', '--cpus=1', '--log-driver=none', '--ulimit', 'nofile=1024:1024', '--tmpfs', '/work:rw,exec,nosuid,nodev,size=512m,uid=65534,gid=65534,mode=700',
-        '--tmpfs', '/tmp:rw,noexec,nosuid,nodev,size=64m,uid=65534,gid=65534,mode=700', '--entrypoint', '/bin/sh',
-        this.#image, '-c', SCRIPT];
-      mayHaveCreated = true; // Even an unsuccessful or lost create response is ambiguous.
-      let created: Awaited<ReturnType<DockerTransport['invoke']>>;
-      try { created = await this.#transport.invoke(args, { timeoutMs: remaining(), capture: true }); }
-      catch { throw new Error('Docker create ambiguous; fence retained for manual reconciliation'); }
-      const id = created.stdout.trim();
-      if (created.exitCode !== 0 || created.timedOut || !/^[a-f0-9]{64}$/.test(id)) throw new Error('Docker create ambiguous; fence retained for manual reconciliation');
-      try {
-        const left = deadline - Date.now();
-        if (left <= 0) return { exitCode: null, timedOut: true };
-        const result = await this.#transport.invoke(['start', '--attach', '--interactive', id], { input: prepared.archive(), timeoutMs: left, diagnostics: true });
-        return { exitCode: result.exitCode, timedOut: result.timedOut === true, ...(result.exitCode !== 0 && result.diagnostics?.length ? { diagnostics: result.diagnostics } : {}) };
-      } finally {
+      if (Date.now() >= deadline) {
+        runOutcome = { exitCode: null, timedOut: true };
+      } else {
+        const args = ['create', '--pull=never', '--name', name, '--interactive', '--network=none', '--user=65534:65534',
+          '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges', '--pids-limit=256', '--memory=1g',
+          '--memory-swap=1g', '--cpus=1', '--log-driver=none', '--ulimit', 'nofile=1024:1024', '--tmpfs', '/work:rw,exec,nosuid,nodev,size=512m,uid=65534,gid=65534,mode=700',
+          '--tmpfs', '/tmp:rw,noexec,nosuid,nodev,size=64m,uid=65534,gid=65534,mode=700', '--entrypoint', '/bin/sh',
+          this.#image, '-c', SCRIPT];
+        mayHaveCreated = true; // Even an unsuccessful or lost create response is ambiguous.
+        let created: Awaited<ReturnType<DockerTransport['invoke']>>;
+        try { created = await this.#transport.invoke(args, { timeoutMs: remaining(), capture: true }); }
+        catch { throw new Error('Docker create ambiguous; fence retained for manual reconciliation'); }
+        const id = created.stdout.trim();
+        if (created.exitCode !== 0 || created.timedOut || !/^[a-f0-9]{64}$/.test(id)) throw new Error('Docker create ambiguous; fence retained for manual reconciliation');
+        let startError: unknown;
+        let hasStartError = false;
+        try {
+          const left = deadline - Date.now();
+          if (left <= 0) {
+            runOutcome = { exitCode: null, timedOut: true };
+          } else {
+            const result = await this.#transport.invoke(['start', '--attach', '--interactive', id], { input: prepared.archive(), timeoutMs: left, diagnostics: true });
+            runOutcome = { exitCode: result.exitCode, timedOut: result.timedOut === true, ...(result.exitCode !== 0 && result.diagnostics?.length ? { diagnostics: result.diagnostics } : {}) };
+          }
+        } catch (error) {
+          startError = error;
+          hasStartError = true;
+        }
         let result: Awaited<ReturnType<DockerTransport['invoke']>>;
         try { result = await this.#transport.invoke(['rm', '--force', id], { timeoutMs: 10_000, capture: true }); }
         catch { throw new Error('Docker removal ambiguous; fence retained for manual reconciliation'); }
         if (result.exitCode !== 0 || result.timedOut || result.stdout.trim() !== id) throw new Error('Docker removal ambiguous; fence retained for manual reconciliation');
         removed = true;
+        if (hasStartError) throw startError;
       }
-    } finally {
-      if (!mayHaveCreated || removed) {
-        // Keep a fence on any unexpected filesystem failure; never auto-reconcile.
-        const { unlinkSync } = await import('node:fs');
-        try { unlinkSync(join(fence, 'container')); } catch (error) {
-          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-        }
-        rmdirSync(fence);
-        syncDirectory(root);
-      }
+    } catch (error) {
+      innerError = error;
+      hasInnerError = true;
     }
+    if (!mayHaveCreated || removed) {
+      // Keep a fence on any unexpected filesystem failure; never auto-reconcile.
+      cleanupFence(fence, root);
+    }
+    if (hasInnerError) throw innerError;
+    return runOutcome!;
   }
 }

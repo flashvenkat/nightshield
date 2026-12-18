@@ -1,7 +1,9 @@
-import { chmodSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { createServer, type ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
 import {
+  attachBrokerSocketLifecycle,
+  listenOnPrivateUnixSocket,
   parsePositiveJsonContentLength,
   prepareBrokerRequestSocket,
   sendBrokerJsonError,
@@ -134,22 +136,8 @@ export async function startFreeLLMAPIBroker(
     });
   });
 
-  server.on('connection', socket => {
-    sockets.add(socket);
-    socket.on('close', () => sockets.delete(socket));
-    const timer = setTimeout(() => socket.destroy(), HEADER_TIMEOUT_MS);
-    (socket as Socket & { headerTimer?: NodeJS.Timeout }).headerTimer = timer;
-    socket.on('close', () => clearTimeout(timer));
-  });
-
-  await new Promise<void>((resolveListen, rejectListen) => {
-    server.once('error', rejectListen);
-    server.listen(socketPath, () => {
-      server.off('error', rejectListen);
-      resolveListen();
-    });
-  });
-  chmodSync(socketPath, 0o600);
+  attachBrokerSocketLifecycle(server, sockets, HEADER_TIMEOUT_MS);
+  await listenOnPrivateUnixSocket(server, socketPath);
 
   return {
     socketPath,

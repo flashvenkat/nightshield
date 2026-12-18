@@ -1,5 +1,5 @@
-import { lstatSync } from 'node:fs';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import { chmodSync, lstatSync } from 'node:fs';
+import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
 import { dirname, isAbsolute, resolve } from 'node:path';
 
@@ -73,4 +73,35 @@ export function parsePositiveJsonContentLength(req: IncomingMessage): number {
       ? Number(contentLengthHeader)
       : Number.NaN;
   return Number.isSafeInteger(length) && length > 0 ? length : Number.NaN;
+}
+
+/**
+ * Tracks active broker sockets and enforces per-connection header timeouts.
+ */
+export function attachBrokerSocketLifecycle(
+  server: Server,
+  sockets: Set<Socket>,
+  headerTimeoutMs: number
+): void {
+  server.on('connection', socket => {
+    sockets.add(socket);
+    socket.on('close', () => sockets.delete(socket));
+    const timer = setTimeout(() => socket.destroy(), headerTimeoutMs);
+    (socket as BrokerSocket).headerTimer = timer;
+    socket.on('close', () => clearTimeout(timer));
+  });
+}
+
+/**
+ * Binds an HTTP server to a private Unix domain socket with 0600 permissions.
+ */
+export async function listenOnPrivateUnixSocket(server: Server, socketPath: string): Promise<void> {
+  await new Promise<void>((resolveListen, rejectListen) => {
+    server.once('error', rejectListen);
+    server.listen(socketPath, () => {
+      server.off('error', rejectListen);
+      resolveListen();
+    });
+  });
+  chmodSync(socketPath, 0o600);
 }

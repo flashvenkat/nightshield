@@ -250,6 +250,9 @@ export class EngineerDockerWorker {
     let mayHaveCreated = false;
     let removed = false;
     const remaining = (cap: number) => Math.max(1, Math.ceil(Math.min(cap, deadline - performance.now())));
+    let outerError: unknown;
+    let hasOuterError = false;
+    let outerResult: { untrustedOutput: Buffer } | undefined;
     try {
       const marker = openSync(join(fence, 'container'), constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
       try { writeFileSync(marker, name + '\n'); fsyncSync(marker); } finally { closeSync(marker); }
@@ -279,6 +282,9 @@ export class EngineerDockerWorker {
       const idText = validResult(created, 256) ? created.stdout.toString('utf8') : '';
       if (!/^[a-f0-9]{64}\n?$/.test(idText)) throw new Error('Docker create ambiguous; fence retained for manual reconciliation');
       const id = idText.endsWith('\n') ? idText.slice(0, -1) : idText;
+      let startError: unknown;
+      let hasStartError = false;
+      let workerResult: { untrustedOutput: Buffer } | undefined;
       try {
         if (performance.now() >= deadline) throw new Error('Worker timed out');
         let result: DockerResult;
@@ -286,24 +292,32 @@ export class EngineerDockerWorker {
         catch { throw new Error('Worker execution failed'); }
         if (result?.timedOut || performance.now() >= deadline) throw new Error('Worker timed out');
         if (!validResult(result, MAX_OUTPUT + 12)) throw new Error('Worker execution failed');
-        return { untrustedOutput: workerOutput(result.stdout) };
-      } finally {
-        let removal: DockerResult;
-        try { removal = await this.#transport.invoke(['rm', '--force', id], { timeoutMs: CLEANUP_TIMEOUT, maxOutputBytes: 256 }); }
-        catch { throw new Error('Docker removal ambiguous; fence retained for manual reconciliation'); }
-        if (!validResult(removal, 256) || ![id, `${id}\n`].includes(removal.stdout.toString('utf8'))) {
-          throw new Error('Docker removal ambiguous; fence retained for manual reconciliation');
-        }
-        removed = true;
+        workerResult = { untrustedOutput: workerOutput(result.stdout) };
+      } catch (error) {
+        startError = error;
+        hasStartError = true;
       }
-    } finally {
-      if (!mayHaveCreated || removed) {
-        try { unlinkSync(join(fence, 'container')); } catch (error) {
-          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-        }
-        rmdirSync(fence);
-        syncDirectory(root);
+      let removal: DockerResult;
+      try { removal = await this.#transport.invoke(['rm', '--force', id], { timeoutMs: CLEANUP_TIMEOUT, maxOutputBytes: 256 }); }
+      catch { throw new Error('Docker removal ambiguous; fence retained for manual reconciliation'); }
+      if (!validResult(removal, 256) || ![id, `${id}\n`].includes(removal.stdout.toString('utf8'))) {
+        throw new Error('Docker removal ambiguous; fence retained for manual reconciliation');
       }
+      removed = true;
+      if (hasStartError) throw startError;
+      outerResult = workerResult;
+    } catch (error) {
+      outerError = error;
+      hasOuterError = true;
     }
+    if (!mayHaveCreated || removed) {
+      try { unlinkSync(join(fence, 'container')); } catch (unlinkError) {
+        if ((unlinkError as NodeJS.ErrnoException).code !== 'ENOENT') throw unlinkError;
+      }
+      rmdirSync(fence);
+      syncDirectory(root);
+    }
+    if (hasOuterError) throw outerError;
+    return outerResult!;
   }
 }

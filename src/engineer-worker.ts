@@ -300,8 +300,11 @@ export async function engineerWorkerFrame(input: Readable, runtime: EngineerWork
     if (root && rootIdentity && executionStopped) {
       try {
         const stat = lstatSync(root);
-        if (!stat.isDirectory() || stat.dev !== rootIdentity.dev || stat.ino !== rootIdentity.ino) throw new Error('Directory changed');
-        rmSync(root, { recursive: true });
+        if (!stat.isDirectory() || stat.dev !== rootIdentity.dev || stat.ino !== rootIdentity.ino) {
+          failed = true;
+        } else {
+          rmSync(root, { recursive: true });
+        }
       } catch { failed = true; }
     }
     observed.detach(); clearTimeout(timer);
