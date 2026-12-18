@@ -21,9 +21,9 @@
   4. **Reporter** builds a morning handover and static CSP-locked dashboard."
 
 ## 1:10 – 1:55 | Live Proof: 6-Hour Unattended Run, Crash Recovery & SonarCloud
-- **Visual:** Terminal showing `test/agent-collaboration-crash.test.ts` (`SIGKILL` + resume without replay), `PUBLIC_SIX_HOUR_EVIDENCE.md` (`24/24` cycles, `6.0000h`, `4/40` OAuth requests), and `flashvenkat_nightshield-sandbox` PR #1 (`Green`).
+- **Visual:** Terminal showing `test/agent-collaboration-crash.test.ts` (`SIGKILL` + resume without replay), `PUBLIC_SIX_HOUR_EVIDENCE.md` (`24/24` cycles, `6.0000h`, `4/40` OAuth requests), and `flashvenkat_nightshield` SonarCloud dashboard (`OK`, `46` -> `15` issues, `86.59%` Vitest coverage).
 - **Narration:**
-  "Overnight automation must survive crashes without repeating work. When we `SIGKILL` NightShield mid-workflow, Omega checkpoints resume from the last completed superstep without replaying discovery. In our genuine six-hour unattended run, NightShield completed all 24 cycles (`6h 0m 0s`), remediated `src/status.ts` in Cycle 1, monitored Cycles 2–24 without repeating completed work, and used only 4 of its 40-request OAuth budget. On our authorized SonarCloud sandbox, NightShield's PR flipped the quality gate from `ERROR` to `OK`."
+  "Overnight automation must survive crashes without repeating work. When we `SIGKILL` NightShield mid-workflow, Omega checkpoints resume from the last completed superstep without replaying discovery. In our genuine six-hour unattended run, NightShield completed all 24 cycles (`6h 0m 0s`), remediated `src/status.ts` in Cycle 1, monitored Cycles 2–24 without repeating completed work, and used only 4 of its 40-request OAuth budget. On SonarCloud, NightShield's `main` branch passes its Quality Gate with open issues reduced from 46 to 15 and 86.59% Vitest coverage."
 
 ## 1:55 – 2:30 | Morning Report & Static Dashboard
 - **Visual:** Open `SIX_HOUR_DASHBOARD.html` and `SIX_HOUR_HANDOVER.md`.

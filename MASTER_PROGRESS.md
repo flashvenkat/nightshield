@@ -1,5 +1,13 @@
 # NightShield progress
 
+## Day 2 Phase 5 — Final SonarCloud Quality Optimization & Coverage (COMPLETED)
+
+- **Baseline vs. After SonarCloud (`flashvenkat_nightshield` on `main`, Automatic Analysis):**
+  - **Before (`ed5a2861-d217-4335-8a77-ac1160864440`, `b9a48ed`, `2026-12-18T22:28:03+0000`):** Quality Gate `OK`, `46` open issues (`25` bugs, `10` vulnerabilities, `11` code smells, `0` security hotspots), `3.6%` duplication, `ncloc: 15,327`, Coverage `No data`.
+  - **After (`3eff441e-22b0-4904-ae46-2a9e00f7ce9e`, `e31f3ad`, `2026-12-18T22:39:52+0000`):** Quality Gate `OK` (`Green`), **`15` open issues** (-67.4%: `9` bugs, `4` vulnerabilities, `2` code smells, `0` security hotspots), **`3.0%` overall duplication** (`2.3%` on new code, `<= 3%` threshold), `ncloc: 15,343`.
+- **Genuine Tirion remediation & targeted fixes:** Ran isolated Tirion (`ChatGPTOAuthBroker` `gpt-5.6-luna`, `5` model steps, `5` tool calls, `0` errors) to remediate `typescript:S8786` regex backtracking in `src/freellmapi-adapter.ts`. Resolved `S2245`, `S4036`, `S4822`, `S7773`, and `S2871` across `src/` and `test/fixtures/`, and extracted shared broker HTTP/socket helpers into `src/broker-http-utils.ts`. Preserved the 9 intentional fail-closed `S1143` `throw` in `finally` invariants, 4 static HTML dashboard `Web:S7039` items, and 2 intentional `::ffff:127.0.0.1` loopback fixture checks (`S1313`) without weakening rules.
+- **Genuine Vitest V8 LCOV coverage:** Added `@vitest/coverage-v8`, `vitest.config.ts`, `npm run test:coverage`, and CI `coverage/lcov.info` artifact upload (`.github/workflows/ci.yml`). Verified `npm run typecheck && npm run test:coverage` exited `0`: **793 passed, 14 opt-in skipped** across 70 passed / 11 skipped files, **`86.59%` statements/lines, `85.27%` branches, `93.54%` functions**. CI `test` job passes; CI `sonar` job requires `SONAR_TOKEN` in GitHub Actions secrets while Automatic Analysis handles `main`.
+
 ## Day 2 Six-Hour Unattended Execution — Launched & Cycle 1 Verified
 
 - **Preconditions verified:** Disabled Windows AC sleep (`powercfg /change standby-timeout-ac 0`, `STANDBYIDLE=0x0`), confirmed AC plugged in (`BatteryStatus=2`, `100%`), confirmed ChatGPT OAuth token expiry (`200.0` hours remaining), and started private native Ollama on `127.0.0.1:11435` with `OLLAMA_NO_CLOUD=1`.

@@ -43,7 +43,7 @@ npm run typecheck
 npm test
 ```
 
-- **Default test suite:** Runs offline fixtures and real-process crash/recovery tests (`793` passed, `14` opt-in integration tests skipped).
+- **Default test suite & coverage:** Runs offline fixtures and real-process crash/recovery tests (`793` passed, `14` opt-in integration tests skipped). Run `npm run test:coverage` for Vitest V8 LCOV reporting (`86.59%` statements/lines, `85.27%` branches, `93.54%` functions; `coverage/lcov.info`).
 - **Real-process crash-and-restart proof:** `npx vitest run test/agent-collaboration-crash.test.ts` (sends `SIGKILL` after Sentinel completes, resumes in a fresh process, and verifies discovery is not repeated).
 
 ---
@@ -51,7 +51,7 @@ npm test
 ## Verified Evidence & SonarCloud Scope
 
 - **Six-Hour Unattended Run (`nightshield-6h-1797609692780`):** Completed `6.0000` hours (`2026-12-18T16:01:32.807Z` → `2026-12-18T22:01:32.819Z`, `24 / 24` cycles, `4 / 40` OAuth requests, `0` failures) on an isolated synthetic workload. See [PUBLIC_SIX_HOUR_EVIDENCE.md](PUBLIC_SIX_HOUR_EVIDENCE.md), [SIX_HOUR_TIMELINE.jsonl](SIX_HOUR_TIMELINE.jsonl), [SIX_HOUR_HANDOVER.md](SIX_HOUR_HANDOVER.md), and [SIX_HOUR_DASHBOARD.html](SIX_HOUR_DASHBOARD.html).
-- **SonarCloud Configuration:** [sonar-project.properties](sonar-project.properties) configures `flashvenkat_nightshield` for this repository while excluding `.omega/**`, `.tirion/**`, model binaries, and `.env*` without weakening quality rules. Historical `OK` quality gate evidence on `flashvenkat_nightshield-sandbox` ([DAY_1_REPORT.md](DAY_1_REPORT.md)) applies to that sandbox repository only and is **not** NightShield's own `main`-branch quality gate.
+- **SonarCloud Quality Gate (`flashvenkat_nightshield` on `main`):** Analysis `3eff441e-22b0-4904-ae46-2a9e00f7ce9e` (`e31f3ad`, Automatic Analysis) is **Passing (`OK`)** with `15` open issues (down from `46`: `9` bugs, `4` vulnerabilities, `2` code smells, `0` security hotspots) and `3.0%` overall duplication (`2.3%` on new code). [sonar-project.properties](sonar-project.properties) configures `flashvenkat_nightshield` with `coverage/lcov.info` while excluding `.omega/**`, `.tirion/**`, model binaries, `.env*`, and static HTML evidence dashboards without weakening quality rules. Historical `OK` quality gate evidence on `flashvenkat_nightshield-sandbox` ([DAY_1_REPORT.md](DAY_1_REPORT.md)) applies to that sandbox repository only.
 
 ---
 

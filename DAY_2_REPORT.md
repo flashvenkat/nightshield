@@ -1,5 +1,11 @@
 # Day 2 report — audit and recovery hardening
 
+## Phase 5 — Final SonarCloud Quality Optimization & Vitest LCOV Coverage
+
+Audited `flashvenkat_nightshield` on SonarCloud (`main` baseline `ed5a2861-d217-4335-8a77-ac1160864440`, `b9a48ed`, Automatic Analysis): `46` open issues (`25` bugs, `10` vulnerabilities, `11` code smells, `0` hotspots), `3.6%` duplication, Coverage `No data`. Remediated `typescript:S8786` in `src/freellmapi-adapter.ts` using isolated Tirion (`ChatGPTOAuthBroker`, `gpt-5.6-luna`, `5` steps / `5` tool calls / `0` errors), resolved `S2245`, `S4036`, `S4822`, `S7773`, and `S2871`, and deduplicated broker HTTP/socket helpers into `src/broker-http-utils.ts`. Intentionally preserved fail-closed `S1143` cleanup/fence throws (9), static HTML dashboard CSP `Web:S7039` (4), and loopback `S1313` fixture checks (2).
+
+Configured Vitest V8 LCOV coverage (`vitest.config.ts`, `npm run test:coverage`, `.github/workflows/ci.yml`): `npm run typecheck && npm run test:coverage` exited `0` (**793 passed, 14 opt-in skipped**, **`86.59%` statements/lines, `85.27%` branches, `93.54%` functions**). After pushing `e31f3ad`, SonarCloud analysis `3eff441e-22b0-4904-ae46-2a9e00f7ce9e` (`2026-12-18T22:39:52+0000`) passed the Quality Gate (`OK` / `Green`) with **`15` open issues** (`9` bugs, `4` vulnerabilities, `2` code smells, `0` hotspots) and **`3.0%` overall duplication** (`2.3%` on new code). CI `test` job passes; `sonar` CI job remains gated on `SONAR_TOKEN` in GitHub Secrets while Automatic Analysis scans `main`.
+
 ## Six-Hour Unattended Execution — Launched & Cycle 1 Verified
 
 Disabled Windows AC sleep (`STANDBYIDLE=0x0`, AC plugged in at `100%`), verified OAuth token expiry (`200.0h`), and started private Ollama on `127.0.0.1:11435` (`OLLAMA_NO_CLOUD=1`). Updated `src/nightshield-six-hour-cli.ts` to enforce run-wide budgets (`40` OAuth / `80` Ollama requests) and persist `resolved-files.json`.

@@ -5,7 +5,8 @@
 **Team:** NightChill (WeMakeDevs Night Shift Hackathon)  
 **Public GitHub Repository:** https://github.com/flashvenkat/nightshield  
 **SonarCloud Project:** https://sonarcloud.io/project/overview?id=flashvenkat_nightshield  
-**GitHub Actions CI (`test` passing on `main`):** https://github.com/flashvenkat/nightshield/actions/runs/50401455266
+**SonarCloud `main` Quality Gate:** **Passing (`OK`)** — Analysis `3eff441e-22b0-4904-ae46-2a9e00f7ce9e` (`e31f3ad3c3f35161801339ecc54825fa58122e68`)  
+**GitHub Actions CI (`test` passing on `main`):** https://github.com/flashvenkat/nightshield/actions/runs/50403024860
 
 ---
 
@@ -47,8 +48,9 @@ NightShield is a fail-closed, evidence-backed overnight code-security and qualit
 - [x] Morning handover & static dashboard (`SIX_HOUR_HANDOVER.md`, `SIX_HOUR_DASHBOARD.html`)
 - [x] Sanitized public evidence package (`PUBLIC_SIX_HOUR_EVIDENCE.md`, `SIX_HOUR_TIMELINE.jsonl`)
 - [x] `.env.example`, `README.md`, `sonar-project.properties`, `DEMO_SCRIPT.md`
-- [x] Offline regression suite passing (`793` passed, `14` opt-in skipped, `0` failures)
+- [x] Offline regression suite + Vitest LCOV coverage passing (`793` passed, `14` opt-in skipped, `0` failures; `86.59%` statements/lines)
 - [x] Create public GitHub repository & push (`https://github.com/flashvenkat/nightshield`)
-- [ ] Add `SONAR_TOKEN` secret & import `flashvenkat/nightshield` in SonarCloud to pass `sonar` job
+- [x] SonarCloud `flashvenkat_nightshield` Quality Gate `OK` (`46` -> `15` issues, `3.6%` -> `3.0%` duplication, `e31f3ad`)
+- [ ] Optional: add `SONAR_TOKEN` secret to GitHub Actions to switch from Automatic Analysis to CI-uploaded LCOV coverage
 - [ ] Record < 3-minute demo video using `DEMO_SCRIPT.md`
 - [ ] Submit hackathon form & feedback before December 23, 2026, 11:59 PM IST
