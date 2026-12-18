@@ -48,7 +48,7 @@ head -n 25 PUBLIC_SIX_HOUR_EVIDENCE.md
 ### 1:50 – 2:20 | SonarCloud Quality Gate & Vitest Coverage
 - **Screen:** Switch to **Tab 2** (SonarCloud `flashvenkat_nightshield` overview) and optionally show Terminal `npm run test:coverage` summary (`86.59%`).
 - **Narration:**
-  "On SonarCloud, NightShield's `main` branch passes its Quality Gate—reducing open issues from 46 to 15 (including genuine Tirion remediation of `typescript:S8786`), cutting duplication from 3.6% to 3.0%, and achieving 86.59% Vitest V8 LCOV coverage across 793 passing tests."
+  "On SonarCloud, NightShield's `main` branch passes its CI-based Quality Gate with 0 vulnerabilities, 0 code smells, 86.3% overall LCOV coverage (91.9% on new code), and 797 passing tests."
 
 ### 2:20 – 2:45 | Morning Dashboard & Human Approval Close
 - **Screen:** Switch to **Tab 3** (`SIX_HOUR_DASHBOARD.html`), scroll through the `LIVE` provenance badge, runtime duration, and `Pending human approvals: src/status.ts`, then end on **Tab 1** (GitHub repo).

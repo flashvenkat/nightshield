@@ -5,10 +5,10 @@
 **Team:** NightChill (WeMakeDevs Night Shift Hackathon)  
 **Public GitHub Repository:** https://github.com/flashvenkat/nightshield  
 **SonarCloud Project:** https://sonarcloud.io/project/overview?id=flashvenkat_nightshield  
-- **SonarCloud `main` Quality Gate:** **Passing (`OK`)** — Analysis `3eff441e-22b0-4904-ae46-2a9e00f7ce9e` (`e31f3ad3c3f35161801339ecc54825fa58122e68`)  
-- **Remaining Vulnerability Review (`4` x `Web:S7039`):** All 4 remaining `VULNERABILITY` items are `style-src 'unsafe-inline'` in the 4 static, script-free HTML evidence dashboards (`HISTORICAL_CANDIDATE_DASHBOARD.html`, `SANDBOX_AUDIT_DASHBOARD.html`, `SCHEDULE_AUDIT_DASHBOARD.html`, `SIX_HOUR_DASHBOARD.html`). Each enforces `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'` with zero `<script>` tags, zero `script-src`, and zero external network requests; preserved unchanged as original evidence.
+- **SonarCloud `main` Quality Gate:** **Passing (`OK`)** — CI-based Analysis `1bae3af0-ea68-48c4-8082-357c285244af` (`77a888accad673b93355fa32595a486ceba6b7ca`): **`86.3%` overall coverage** (`91.9%` new-code coverage from `coverage/lcov.info`), **`0` vulnerabilities**, **`0` code smells**, **`0` security hotspots**, `7` intentional fail-closed `S1143` `throw`-in-`finally` invariants (`bugs`), `1.7%` new-code duplication (`3.2%` overall).  
+- **Historical Automatic-Analysis Vulnerability Review (`4` x `Web:S7039`):** Under CI-based analysis (`sonar.sources=src`, `sonar.tests=test`), `vulnerabilities` is **`0`**. Earlier Automatic Analysis flagged `4` `Web:S7039` (`style-src 'unsafe-inline'`) items in the 4 static, script-free HTML evidence dashboards (`HISTORICAL_CANDIDATE_DASHBOARD.html`, `SANDBOX_AUDIT_DASHBOARD.html`, `SCHEDULE_AUDIT_DASHBOARD.html`, `SIX_HOUR_DASHBOARD.html`). Each enforces `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'` with zero `<script>` tags, zero `script-src`, and zero external network requests; preserved unchanged as original evidence.
 - **Credential & OAuth Audit:** `git ls-files` contains zero `.env`, `.omega`, `.tirion`, `.pem`, `.key`, or `.sqlite` files (only `.env.example`), zero hardcoded tokens in `src/`/`test/`/`*.md`, and `ChatGPTOAuthBroker` keeps user-authenticated `openai_codex` OAuth credentials strictly on the host (`0600` + `uid` + expiry check, `0700` UDS, model allowlist, immediate halt on 429/401/403).
-**GitHub Actions CI (`test` passing on `main`):** https://github.com/flashvenkat/nightshield/actions/runs/50403024860
+**GitHub Actions CI (`test` + `sonar` passing on `main`):** https://github.com/flashvenkat/nightshield/actions/runs/50404804483
 
 ---
 
@@ -50,9 +50,8 @@ NightShield is a fail-closed, evidence-backed overnight code-security and qualit
 - [x] Morning handover & static dashboard (`SIX_HOUR_HANDOVER.md`, `SIX_HOUR_DASHBOARD.html`)
 - [x] Sanitized public evidence package (`PUBLIC_SIX_HOUR_EVIDENCE.md`, `SIX_HOUR_TIMELINE.jsonl`)
 - [x] `.env.example`, `README.md`, `sonar-project.properties`, `DEMO_SCRIPT.md`
-- [x] Offline regression suite + Vitest LCOV coverage passing (`793` passed, `14` opt-in skipped, `0` failures; `86.59%` statements/lines)
+- [x] Offline regression suite + Vitest LCOV coverage passing (`797` passed, `14` opt-in skipped, `0` failures)
 - [x] Create public GitHub repository & push (`https://github.com/flashvenkat/nightshield`)
-- [x] SonarCloud `flashvenkat_nightshield` Quality Gate `OK` (`46` -> `15` issues, `3.6%` -> `3.0%` duplication, `e31f3ad`)
-- [ ] Optional: add `SONAR_TOKEN` secret to GitHub Actions to switch from Automatic Analysis to CI-uploaded LCOV coverage
+- [x] `SONAR_TOKEN` configured & CI-based `NightShield CI` (`test` + `sonar`) passing on `main` (`86.3%` coverage, `91.9%` new-code coverage, `0` vulnerabilities, `0` code smells)
 - [ ] Record < 3-minute demo video using `DEMO_SCRIPT.md`
 - [ ] Submit hackathon form & feedback before December 23, 2026, 11:59 PM IST
