@@ -76,7 +76,7 @@ export async function runSandboxAuditSchedule(options: {
     catch { throw new Error('Audit window unavailable; reconciliation required'); }
   }
   const expectedKeys = boot ? 'bootId,bootStartedMs,durationMs,intervalMs,maxCycles,runId,startedAt,version' : 'durationMs,intervalMs,maxCycles,runId,startedAt,version';
-  if (!record || typeof record !== 'object' || Object.keys(record).sort().join(',') !== expectedKeys ||
+  if (!record || typeof record !== 'object' || Object.keys(record).sort((a, b) => a.localeCompare(b)).join(',') !== expectedKeys ||
       record.runId !== runId || record.durationMs !== durationMs || record.intervalMs !== intervalMs ||
       record.maxCycles !== maxCycles || !Number.isSafeInteger(record.startedAt) || record.startedAt < 0 ||
       !Number.isSafeInteger(record.startedAt + durationMs) ||

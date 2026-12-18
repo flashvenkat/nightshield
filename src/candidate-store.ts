@@ -10,7 +10,7 @@ const idPattern = /^[A-Za-z0-9_-]{1,80}$/;
 const digestPattern = /^[a-f0-9]{64}$/;
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 const object = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const keys = (v: Record<string, unknown>, expected: string[]) => Object.keys(v).sort().join(',') === expected.slice().sort().join(',');
+const keys = (v: Record<string, unknown>, expected: string[]) => Object.keys(v).sort((a, b) => a.localeCompare(b)).join(',') === expected.slice().sort((a, b) => a.localeCompare(b)).join(',');
 
 function authorize(operationId: string, expectedDigest: string): void {
   if (typeof operationId !== 'string' || !idPattern.test(operationId) || typeof expectedDigest !== 'string' || !digestPattern.test(expectedDigest)) {

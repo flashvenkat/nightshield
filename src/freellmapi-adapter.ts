@@ -52,7 +52,10 @@ function validateLoopbackBaseUrl(raw: string): string {
   if (parsed.hostname !== '127.0.0.1' && parsed.hostname !== 'localhost' && parsed.hostname !== '[::1]') {
     throw new Error('Paid or remote provider fallback is forbidden; loopback required');
   }
-  const normalizedPath = parsed.pathname.replace(/\/+$/, '');
+  let normalizedPath = parsed.pathname;
+  while (normalizedPath.endsWith('/')) {
+    normalizedPath = normalizedPath.slice(0, -1);
+  }
   if (normalizedPath !== '' && normalizedPath !== '/v1') {
     throw new Error('Invalid FreeLLMAPI base path');
   }

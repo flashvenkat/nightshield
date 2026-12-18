@@ -50,7 +50,7 @@ export async function startProviderBridge(socketPath: string, port: number): Pro
       headers.set(name, req.rawHeaders[i + 1]);
     }
     const text = headers.get('content-length');
-    const length = text && /^(0|[1-9][0-9]*)$/.test(text) ? Number(text) : NaN;
+    const length = text && /^(0|[1-9][0-9]*)$/.test(text) ? Number(text) : Number.NaN;
     if (closing || req.method !== 'POST' || req.url !== PATH ||
         headers.get('host') !== `127.0.0.1:${port}` || headers.get('x-goog-api-key') !== PROVIDER_BRIDGE_PLACEHOLDER ||
         headers.get('content-type')?.toLowerCase() !== 'application/json' ||
@@ -90,7 +90,7 @@ export async function startProviderBridge(socketPath: string, port: number): Pro
           'content-length': String(size), accept: 'text/event-stream',
         } }, (reply) => {
           const responseLength = reply.headers['content-length'];
-          const n = typeof responseLength === 'string' && /^(0|[1-9][0-9]*)$/.test(responseLength) ? Number(responseLength) : NaN;
+          const n = typeof responseLength === 'string' && /^(0|[1-9][0-9]*)$/.test(responseLength) ? Number(responseLength) : Number.NaN;
           if (reply.statusCode !== 200 || reply.headers['content-type'] !== 'text/event-stream' ||
               !Number.isSafeInteger(n) || n < 0 || n > RESPONSE_LIMIT || reply.headers['transfer-encoding']) {
             reply.destroy(); fail(res, 502); finish(); return;

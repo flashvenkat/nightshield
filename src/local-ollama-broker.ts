@@ -73,7 +73,7 @@ export async function startLocalOllamaBroker(
     const contentLengthHeader = req.headers['content-length'];
     const length = typeof contentLengthHeader === 'string' && /^(0|[1-9][0-9]*)$/.test(contentLengthHeader)
       ? Number(contentLengthHeader)
-      : NaN;
+      : Number.NaN;
 
     if (closing || req.method !== 'POST' || !req.url || !ALLOWED_PATHS.has(req.url) ||
         req.headers['content-type']?.toLowerCase().split(';')[0]?.trim() !== 'application/json' ||

@@ -55,7 +55,7 @@ try {
       } catch { res.writeHead(400).end(); return; }
       // An allowlist avoids reflecting attacker-controlled key names or any values.
       if (requests.length >= 100) { res.writeHead(429).end(); return; }
-      requests.push({ method: req.method, path, bodyKeys: Object.keys(body).filter(key => keys.has(key)).sort() });
+      requests.push({ method: req.method, path, bodyKeys: Object.keys(body).filter(key => keys.has(key)).sort((a, b) => a.localeCompare(b)) });
       if (path === '/api/tags') {
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ models: [{ name: model, model, modified_at: '2024-01-01T00:00:00Z', size: 1, digest: 'mock', details: { format: 'gguf', family: 'llama', families: ['llama'], parameter_size: '1B', quantization_level: 'Q4_0' } }] }));
@@ -95,7 +95,7 @@ try {
       try {
         const parsed = JSON.parse(stdout);
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          resultKeys = Object.keys(parsed).filter(key => /^[a-z_]{1,50}$/.test(key)).sort();
+          resultKeys = Object.keys(parsed).filter(key => /^[a-z_]{1,50}$/.test(key)).sort((a, b) => a.localeCompare(b));
           if (typeof parsed.outcome?.reason === 'string' && /^[a-z_]{1,80}$/.test(parsed.outcome.reason)) outcomeReason = parsed.outcome.reason;
         }
       } catch { /* no structured result */ }

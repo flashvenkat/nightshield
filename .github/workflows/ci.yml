@@ -22,7 +22,12 @@ jobs:
           node-version: '22.24.0'
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lcov-coverage
+          path: coverage/lcov.info
+          retention-days: 1
 
   sonar:
     needs: test
@@ -35,6 +40,10 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: lcov-coverage
+          path: coverage
       - name: Analyze with SonarQube Cloud
         uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
         env:

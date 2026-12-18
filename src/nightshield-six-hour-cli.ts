@@ -104,7 +104,7 @@ export async function runSixHourNightShield(config: SixHourConfig, signal?: Abor
   const checkpoints = new LocalCheckpointStore(checkpointsDir);
   const runId = `nightshield-6h-${Date.now()}`;
   const operationId = runId;
-  const baseCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: config.repository, encoding: 'utf8' }).trim();
+  const baseCommit = execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { cwd: config.repository, encoding: 'utf8' }).trim();
 
   // Run-wide LocalOllamaRelay budget (max 80 requests across the entire 6-hour run).
   const ollamaRelay = new LocalOllamaRelay(config.ollamaPort, MAX_OLLAMA_REQUESTS_RUN);
@@ -199,7 +199,7 @@ export async function runSixHourNightShield(config: SixHourConfig, signal?: Abor
         repository: config.repository,
         worktreeParent,
         checkpoints,
-        currentCommit: async () => execFileSync('git', ['rev-parse', 'HEAD'], { cwd: config.repository, encoding: 'utf8' }).trim(),
+        currentCommit: async () => execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { cwd: config.repository, encoding: 'utf8' }).trim(),
         discover,
         ...(config.issuesFile ? {} : { analysisReader: { read: (p: string, b: string) => analysisReader.read(p, b, cycleSignal) } }),
         ollamaRelay,
@@ -215,7 +215,7 @@ export async function runSixHourNightShield(config: SixHourConfig, signal?: Abor
           resolvedFiles.add(candidate.task.path);
         }
       }
-      writeFileSync(resolvedPath, JSON.stringify([...resolvedFiles].sort()), { mode: 0o600 });
+      writeFileSync(resolvedPath, JSON.stringify([...resolvedFiles].sort((a, b) => a.localeCompare(b))), { mode: 0o600 });
       await publishArtifacts(cycle, cycle);
     },
   });

@@ -189,7 +189,7 @@ function validateImageInspection(result: DockerResult): void {
     const config: unknown = JSON.parse(result.stdout.toString('utf8'));
     if (!config || typeof config !== 'object' || Array.isArray(config)) throw 0;
     const record = config as Record<string, unknown>;
-    if (Object.keys(record).sort().join(',') !== 'env,volumes' ||
+    if (Object.keys(record).sort((a, b) => a.localeCompare(b)).join(',') !== 'env,volumes' ||
         !(record.env === null || (Array.isArray(record.env) && record.env.length === 0)) ||
         !(record.volumes === null || (typeof record.volumes === 'object' && !Array.isArray(record.volumes) && Object.keys(record.volumes).length === 0))) throw 0;
   } catch { throw new Error('Worker image must have no declared environment or volumes'); }

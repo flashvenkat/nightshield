@@ -299,7 +299,7 @@ export class RetainedWorkspace {
       const volume = json(await invoke(['volume', 'inspect', '--format', INSPECT_VOLUME, names.volume], 8192));
       const opts = object(volume.options), labels = object(volume.labels);
       if (volume.name !== names.volume || volume.driver !== 'local' ||
-          Object.keys(opts).sort().join(',') !== 'device,o,type' || opts.device !== 'tmpfs' || opts.type !== 'tmpfs' || opts.o !== VOLUME_OPTIONS ||
+          Object.keys(opts).sort((a, b) => a.localeCompare(b)).join(',') !== 'device,o,type' || opts.device !== 'tmpfs' || opts.type !== 'tmpfs' || opts.o !== VOLUME_OPTIONS ||
           Object.keys(labels).join(',') !== labelKey || labels[labelKey] !== token) throw new Error('Invalid volume configuration');
 
       const keeperId = await create('keeper', this.#images.keeper);

@@ -37,7 +37,7 @@ export class SandboxAnalysisReader implements LatestAnalysisReader {
     const cancel = () => {
       controller.abort();
       if (reader) {
-        try { void reader.cancel().catch(() => {}); } catch { /* best effort */ }
+        void reader.cancel().catch(() => {});
       }
     };
     try {

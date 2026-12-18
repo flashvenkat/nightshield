@@ -24,7 +24,7 @@ export class SandboxIssueReader implements IssueSearch {
     let onAbort: (() => void) | undefined;
     const cancel = () => {
       controller.abort();
-      if (body) { try { void body.cancel().catch(() => {}); } catch { /* best effort */ } }
+      if (body) { void body.cancel().catch(() => {}); }
     };
     try {
       const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => { cancel(); reject(new Error()); }, TIMEOUT_MS); });

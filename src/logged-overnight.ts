@@ -79,11 +79,11 @@ export async function runLoggedOvernight(options: LoggedOvernightOptions): Promi
   const clock = () => {
     try {
       const now = options.clock();
-      if (!Number.isSafeInteger(now) || now < 0 || now < previous) return NaN;
+      if (!Number.isSafeInteger(now) || now < 0 || now < previous) return Number.NaN;
       previous = now;
       deadline ??= now + options.durationMs;
       return now;
-    } catch { return NaN; }
+    } catch { return Number.NaN; }
   };
   try {
     await append({ type: 'run_started' });

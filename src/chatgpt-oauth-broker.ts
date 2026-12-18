@@ -143,7 +143,7 @@ export async function startChatGPTOAuthBroker(options: {
     const contentLengthHeader = req.headers['content-length'];
     const length = typeof contentLengthHeader === 'string' && /^(0|[1-9][0-9]*)$/.test(contentLengthHeader)
       ? Number(contentLengthHeader)
-      : NaN;
+      : Number.NaN;
 
     if (closing || halted || req.method !== 'POST' || req.url !== '/v1/responses' ||
         req.headers['content-type']?.toLowerCase().split(';')[0]?.trim() !== 'application/json' ||

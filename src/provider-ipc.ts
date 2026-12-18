@@ -51,7 +51,7 @@ export async function startProviderIpc(relay: Pick<GeminiRelay, 'relay'>, socket
       headers.set(name, raw[i + 1]);
     }
     const lengthText = headers.get('content-length');
-    const length = lengthText && /^(0|[1-9][0-9]*)$/.test(lengthText) ? Number(lengthText) : NaN;
+    const length = lengthText && /^(0|[1-9][0-9]*)$/.test(lengthText) ? Number(lengthText) : Number.NaN;
     if (closing || req.method !== 'POST' || req.url !== PATH || !Number.isSafeInteger(length) || length < 0 ||
         headers.get('content-type')?.toLowerCase() !== 'application/json' ||
         (headers.has('accept') && headers.get('accept')?.toLowerCase() !== 'text/event-stream') ||

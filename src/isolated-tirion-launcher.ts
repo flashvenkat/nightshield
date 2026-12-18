@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -301,7 +301,7 @@ export function createIsolatedTirionLauncher(options: IsolatedTirionLauncherOpti
       writeFileSync(shimPath, IN_SANDBOX_SHIM, { mode: 0o600 });
 
       const unitHash = createHash('sha256')
-        .update(JSON.stringify([task.projectKey, task.baseCommit, task.path, Date.now(), Math.random()]))
+        .update(JSON.stringify([task.projectKey, task.baseCommit, task.path, Date.now(), randomUUID()]))
         .digest('hex')
         .slice(0, 24);
       const unit = `nightshield-tirion-${unitHash}.service`;
@@ -386,12 +386,12 @@ export function createIsolatedTirionLauncher(options: IsolatedTirionLauncherOpti
           });
         }
 
-        const statusOutput = execFileSync('git', ['status', '--porcelain', '-z'], { cwd: absWorktree, encoding: 'utf8' });
+        const statusOutput = execFileSync('/usr/bin/git', ['status', '--porcelain', '-z'], { cwd: absWorktree, encoding: 'utf8' });
         const changedPaths = statusOutput
           .split('\0')
           .filter(Boolean)
           .map(entry => entry.slice(3));
-        const diff = execFileSync('git', ['diff', '--', task.path], { cwd: absWorktree, encoding: 'utf8' });
+        const diff = execFileSync('/usr/bin/git', ['diff', '--', task.path], { cwd: absWorktree, encoding: 'utf8' });
         checkDiff(task.path, changedPaths, diff);
       } finally {
         await broker.close();

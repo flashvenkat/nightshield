@@ -19,7 +19,7 @@ try {
   await mkdir(workspace);
   const relay = { async relay(method, path, body) {
     const data = JSON.parse(Buffer.from(body).toString('utf8'));
-    observed = { method, path, keys: Object.keys(data).sort() };
+    observed = { method, path, keys: Object.keys(data).sort((a, b) => a.localeCompare(b)) };
     return { status: 200, contentType: 'text/event-stream', body: Buffer.from('data: {"candidates":[{"content":{"role":"model","parts":[{"text":"OK"}]},"finishReason":"STOP","index":0}]}\n\n') };
   } };
   ipc = await startProviderIpc(relay, join(root, 'relay.sock'));

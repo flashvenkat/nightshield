@@ -37,10 +37,10 @@ const server = createServer((req, res) => {
       }
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
       const names = value => value && typeof value === 'object' && !Array.isArray(value)
-        ? Object.keys(value).filter(k => /^[A-Za-z_][A-Za-z0-9_]{0,80}$/.test(k)).sort() : [];
-      request = { method: req.method, path: url.pathname, queryNames: [...url.searchParams.keys()].filter(k => /^[a-z_]+$/i.test(k)).sort(),
-        headerNames: Object.keys(req.headers).sort(), bodyKeys: names(body),
-        toolKeys: Array.isArray(body.tools) ? [...new Set(body.tools.flatMap(names))].sort() : [] };
+        ? Object.keys(value).filter(k => /^[A-Za-z_][A-Za-z0-9_]{0,80}$/.test(k)).sort((a, b) => a.localeCompare(b)) : [];
+      request = { method: req.method, path: url.pathname, queryNames: [...url.searchParams.keys()].filter(k => /^[a-z_]+$/i.test(k)).sort((a, b) => a.localeCompare(b)),
+        headerNames: Object.keys(req.headers).sort((a, b) => a.localeCompare(b)), bodyKeys: names(body),
+        toolKeys: Array.isArray(body.tools) ? [...new Set(body.tools.flatMap(names))].sort((a, b) => a.localeCompare(b)) : [] };
       if (url.pathname.endsWith(':streamGenerateContent')) {
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         res.end('data: {"candidates":[{"content":{"role":"model","parts":[{"text":"OK"}]},"finishReason":"STOP","index":0}]}\n\n');

@@ -25,7 +25,7 @@ export function groupIssues(projectKey: string, baseCommit: string, issues: read
     group.add(issue.key);
     groups.set(path, group);
   }
-  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([path, keys]) => ({ projectKey, path, baseCommit, issueKeys: [...keys].sort() }));
+  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([path, keys]) => ({ projectKey, path, baseCommit, issueKeys: [...keys].sort((a, b) => a.localeCompare(b)) }));
 }
 
 /** Resume only snapshots belonging to the same operation. Handoff is permanently fenced
